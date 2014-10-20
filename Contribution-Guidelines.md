@@ -4,10 +4,15 @@ Pull requests
 Pull requests are the preferred way of contributing. Github has a nice [article about this](https://help.github.com/articles/using-pull-requests). Be sure to read it. Gen
 
 * Create a dedicated branch based on latest master for your pull request.
-* Keep the changes to the bare minimal as possible, or make several commits.
 * Commit on this branch, or add commits by cherry-picking them.
-* In class files, do not forget to increase the revision number (the number just after the patch number).
 * Submit the pull request.
+
+Changes
+-------
+
+* Do not comment code, remove it. It is Git's job to keep track of history.
+* Keep the changes to the bare minimal as possible, or make several commits.
+* In class files, do not forget to increase the revision number (the number just after the patch number).
 
 Whitespaces
 -----------
