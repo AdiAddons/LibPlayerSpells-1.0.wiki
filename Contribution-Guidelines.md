@@ -1,6 +1,3 @@
-Contribution Guidelines
-=======================
-
 Here are some guidelines.
 
 Pull requests
