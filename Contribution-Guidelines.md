@@ -32,20 +32,29 @@ Ordering
 * Simple numbers go first, then nested lists,
 * Keep similar lines together.
 
+Comments
+--------
+
+* use inline comments in class files
+* put spell name in the comment after the spell id
+* put the specialization(s) for which the spell is available after the spell name, unless the spell is shared among all specs of the given class
+* for non-baseline spells put the source (talent, pvp) in the comment
+
+
 **Example**
 
 ```lua
 lib:__RegisterSpells("HUNTER", 80000, 1, {                                  -- 1 is the revision number
-	COOLDOWN = {
-		   781, -- Disengage                                        -- Indent with tabs, align with spaces
-		 19434, -- Aimed Shot (Marksmanship)                        -- Numbers aligned to the right
-		109304, -- Exhilaration                                     -- Ascending number order
-		120360, -- Barrage (Marksmanship talent)                    -- Simple numbers go first
-		198670, -- Piercing Shot (Marksmanship talent)
+	COOLDOWN = {                                                        -- ascending number order
+		   781, -- Disengage                                        -- indent with tabs, align with spaces
+		 19434, -- Aimed Shot (Marksmanship)                        -- numbers aligned to the right
+		109304, -- Exhilaration                                     -- baseline, all specs
+		120360, -- Barrage (Marksmanship talent)                    -- single-spec talent
+		198670, -- Piercing Shot (Marksmanship talent)              -- simple numbers go first
 		212431, -- Explosive Shot (Marksmanship talent)
 		257044, -- Rapid Fire (Marksmanship)
-		INTERRUPT = {                                               -- Nested lists come after simple numbers
-			147362, -- Counter Shot (Beastmaster, Marksmanship) -- Keep similar lines together
+		INTERRUPT = {                                               -- nested lists come after
+			147362, -- Counter Shot (Beastmaster, Marksmanship) -- two specs baseline
 			187707, -- Muzzle (Survival)
 		},
 	},
