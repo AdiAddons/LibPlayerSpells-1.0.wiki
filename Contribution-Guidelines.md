@@ -28,17 +28,17 @@ Whitespaces
 Ordering
 --------
 
-* Order the spells by number (this helps spot duplicates),
-* Simple numbers go first, then nested lists,
+* Order the spells by number (this helps spot duplicates).
+* Simple numbers go first, then nested lists.
 * Keep similar lines together.
 
 Comments
 --------
 
-* use inline comments in class files
-* put spell name in the comment after the spell id
-* put the specialization(s) for which the spell is available after the spell name, unless the spell is shared among all specs of the given class
-* for non-baseline spells put the source (talent, pvp) in the comment
+* Use inline comments in class files.
+* Put the spell name in the comment behind the spell id.
+* Put the specialization(s) for which the spell is available after the spell name, unless the spell is shared among all specs of the given class.
+* For non-baseline spells, put the source (talent, pvp, artifact) in the comment.
 
 
 **Example**
