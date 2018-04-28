@@ -60,6 +60,24 @@ lib:__RegisterSpells("HUNTER", 80000, 1, {                                    --
 	},
 }
 ```
+Editing the Spell Lists
+=======================
+
+Every class file calls `__RegisterSpells` which takes 7 arguments, 5 mandatory and 2 optional:
+* `lib` - the LibPlayerSpells object
+* `class` - the English class name (as the second return value of `UnitClass`)
+* `interface` - the interface version (as the fourth return value of `GetBuildInfo`)
+* `revision` - the revision number for the spell data
+* `spells` - the spell list
+* `providers` - the mappings between the spells and their providers
+* `modified` - the mappings between the spells and the modified spells
+
+The `interface` argument should represent the game version for which the spell data was gathered.  
+The `revision` argument should be incremented every time you make your changes public.  
+The `spells` argument is a table containing the spells grouped into categories (see [Grouping Spells](#grouping-spells)).  
+The `providers` argument is a table which holds information about the provider spells (see [Providers](#providers)).  
+The `modified` argument is a table which lists the modified spells (see [Modified Spells](#modified-spells)).
+
 Grouping Spells
 ---------------
 A spell can belong to one or more of the following categories (in CAPS on the image): ![categories](https://cloud.githubusercontent.com/assets/363876/18459750/78c14648-796c-11e6-91b6-ae8f4dc2e9d7.png)
@@ -98,3 +116,5 @@ DISPEL = {
 	[51886] = 'HELPFUL CURSE COOLDOWN', -- Cleanse Spirit removes curses from allies (and has a cooldown)
 }
 ```
+
+Every spell under the AURA group is listed by its aura ID. All other spells are listed by their actual spell ID when placed on the action bars.
