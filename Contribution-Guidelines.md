@@ -1,7 +1,7 @@
 Pull requests
 -------------
 
-Pull requests are the preferred way of contributing. Github has a nice [article about this](https://help.github.com/articles/using-pull-requests). Be sure to read it. Generally, you can follow these steps :
+Pull requests are the preferred way of contributing. Github has a nice [article about this](https://help.github.com/articles/about-pull-requests). Be sure to read it. Generally, you can follow these steps :
 
 * Create a dedicated branch based on latest master for your pull request.
 * Commit on this branch, or add commits by cherry-picking them.
@@ -13,7 +13,7 @@ Changes
 -------
 
 * Do not comment code, remove it. It is Git's job to keep track of history.
-* Keep the changes to the bare minimal as possible, or make several commits.
+* Keep the changes per commit as minimal as possible, or make several commits.
 * In class files, do not forget to increase the revision number (the number just after the patch number).
 
 Whitespaces
@@ -31,3 +31,23 @@ Ordering
 * Order the spells by number (this helps spot duplicates),
 * Simple numbers go first, then nested lists,
 * Keep similar lines together.
+
+**Example**
+
+```lua
+lib:__RegisterSpells("HUNTER", 80000, 1, {                                  -- 1 is the revision number
+	COOLDOWN = {
+		   781, -- Disengage                                        -- Indent with tabs, align with spaces
+		 19434, -- Aimed Shot (Marksmanship)                        -- Numbers aligned to the right
+		109304, -- Exhilaration                                     -- Ascending number order
+		120360, -- Barrage (Marksmanship talent)                    -- Simple numbers go first
+		198670, -- Piercing Shot (Marksmanship talent)
+		212431, -- Explosive Shot (Marksmanship talent)
+		257044, -- Rapid Fire (Marksmanship)
+		INTERRUPT = {                                               -- Nested lists come after simple numbers
+			147362, -- Counter Shot (Beastmaster, Marksmanship) -- Keep similar lines together
+			187707, -- Muzzle (Survival)
+		},
+	},
+}
+```
