@@ -44,19 +44,57 @@ Comments
 **Example**
 
 ```lua
-lib:__RegisterSpells("HUNTER", 80000, 1, {                                  -- 1 is the revision number
-	COOLDOWN = {                                                        -- ascending number order
-		   781, -- Disengage                                        -- indent with tabs, align with spaces
-		 19434, -- Aimed Shot (Marksmanship)                        -- numbers aligned to the right
-		109304, -- Exhilaration                                     -- baseline, all specs
-		120360, -- Barrage (Marksmanship talent)                    -- single-spec talent
-		198670, -- Piercing Shot (Marksmanship talent)              -- simple numbers go first
+lib:__RegisterSpells("HUNTER", 80000, 1, {                                    -- 1 is the revision number
+	COOLDOWN = {                                                          -- ascending number order
+		   781, -- Disengage                                          -- indent with tabs, align with spaces
+		 19434, -- Aimed Shot (Marksmanship)                          -- numbers aligned to the right
+		109304, -- Exhilaration                                       -- baseline, all specs
+		120360, -- Barrage (Marksmanship talent)                      -- single-spec talent
+		198670, -- Piercing Shot (Marksmanship talent)                -- simple numbers go first
 		212431, -- Explosive Shot (Marksmanship talent)
 		257044, -- Rapid Fire (Marksmanship)
-		INTERRUPT = {                                               -- nested lists come after
-			147362, -- Counter Shot (Beastmaster, Marksmanship) -- two specs baseline
+		INTERRUPT = {                                                 -- nested lists come after
+			147362, -- Counter Shot (Beast Mastery, Marksmanship) -- two specs baseline
 			187707, -- Muzzle (Survival)
 		},
 	},
+}
+```
+Grouping Spells
+---------------
+A spell can belong to one or more of the following categories (in CAPS on the image): ![categories](https://cloud.githubusercontent.com/assets/363876/18459750/78c14648-796c-11e6-91b6-ae8f4dc2e9d7.png)
+
+The grouping can be done like
+```lua
+[147362] = 'COOLDOWN INTERRUPT' -- Counter Shot (Beast Mastery, Marksmanship)
+```
+or 
+```lua
+COOLDOWN = {
+	INTERRUPT = {
+		147362, -- Counter Shot (Beast Mastery, Marksmanship)
+	},
+}
+```
+or even
+```lua
+COOLDOWN = {
+	[147362] = 'INTERRUPT', -- Counter Shot (Beast Mastery, Marksmanship)
+}
+```
+or a combination of the above. The order in which the groups are listed is irrelevant.
+
+A combination of the second and third variant is generally the best for grouping multiple spells.
+
+Dispels and crowd control spells **must** always enlist their respective superordinate group:
+```lua
+[3355] = 'CROWD_CTRL INCAPACITATE' -- only specifying INCAPACITATE is not enough!
+```
+
+All spells listed under AURA or DISPEL **must** provide one targeting group:
+```lua
+DISPEL = {
+	[  370] = 'HARMFUL MAGIC', -- Purge removes magical effects from enemies
+	[51886] = 'HELPFUL CURSE COOLDOWN', -- Cleanse Spirit removes curses from allies (and has a cooldown)
 }
 ```
