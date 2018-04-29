@@ -100,8 +100,8 @@ COOLDOWN = {
 	[147362] = 'INTERRUPT', -- Counter Shot (Beast Mastery, Marksmanship)
 }
 ```
-or a combination of the above. The order in which the groups are listed is irrelevant.
-
+or a combination of the above.  
+The order in which the groups are listed is irrelevant.  
 A combination of the second and third variant is generally the best for grouping multiple spells.
 
 Dispels and crowd control spells **must** always enlist their respective superordinate group:
@@ -117,4 +117,64 @@ DISPEL = {
 }
 ```
 
-Every spell under the AURA group is listed by its aura ID. All other spells are listed by their actual spell ID when placed on the action bars.
+Every spell under the AURA group is listed by its aura id and must accordingly have an associated buff or debuff in-game. All other spells are listed by their actual spell id.
+
+Providers
+---------
+
+Those are the spells that make other spells available. E.g. 3355 is the aura id of "Freezing Trap", but the actual spell id of "Freezing Trap" is 187650. This makes 187650 the provider spell for 3355 as it is the only way for the player to apply the "Freezing Trap" debuff. This type of relation is held in the `providers` table passed to `__RegisterSpells` as an auraID - spellID pair like so:
+```lua
+[3355] = 187650 -- Freezing Trap
+```
+
+If there are multiple providers for a given aura, you can enclose them in a table:
+```lua
+[auraID] = {
+	spellID_1,
+	spellID_2,
+}
+```
+
+Every spell from the `spells` list that has no corresponding entry in the `providers` table should be considered its own provider, meaning the aura id and the spell id coincide. An example here is "Trueshot", where both the buff and the spell itself have the same id - 193526, so there is no need to list "Trueshot" explicitly in the providers table.
+
+Modified Spells
+---------------
+
+Sometimes certain abilities modify others. E.g. the "Posthaste" buff is applied by "Disengage" but only when the "Posthaste" talent has been selected by the player. This type of relation is held in the `modified` table passed to `__RegisterSpells` in the same manner provider spells are listed in the `providers` table (auraID - spellID pair):
+```lua
+[118922] = 781, -- Posthaste (Marksmanship talent) -> Disengage
+```
+
+The main focus of LibPlayerSpells is to provide information for display addons like AdiButtonAuras, so they know how to map certain auras to certain buttons on your action bars. In the case of "Posthaste" AdiButtonAuras will know to show the duration of the "Posthaste" buff on the action button for "Disengage". But let's consider the Marksmanship hunter passive ability "Trick Shots" (spell id 257621). Technically it modifies "Multi-Shot" - when "Trick Shots" is known, "Multi-Shot" applies the "Trick Shots" self buff (aura id 257622). However this buff is consumed by either "Aimed Shot" or "Rapid Fire", so it is more beneficial to display "Trick Shots" duration on its consumers instead of on the modified spell. For this reason the mapping in the `modified` table could be done this way:
+```lua
+[257622] = { -- Trick Shots (Marksmanship)
+	 19434, -- Aimed Shot
+	257044, -- Rapid Fire
+},
+```
+
+A rule of thumb for this kind of scenario could be:
+* if the aura applied by the modified spell is consumed by other spells, list them as the modified spells
+* if the applied aura is not consumed, but rather modifies other spells for its entire duration, list the modified providing spell only
+
+A complete example
+------------------
+```lua
+lib:__RegisterSpells('HUNTER', 80000, 1 {
+	AURA = {
+		PERSONAL = {
+			257622, -- Trick Shots (Marksmanship)
+		},
+	},
+}, {
+	-- map aura to provider(s)
+	[257622] = 257621, -- Trick Shots (Marksmanship)
+}, {
+	-- map aura to modified spell(s)
+	[257622] = { -- Trick Shots (Marksmanship)
+		 19434, -- Aimed Shot
+		257044, -- Rapid Fire
+	},
+})
+```
+This tells that "Trick Shots" (257622) is a self-buff provided by 257621 (the "Trick Shots" passive ability) and it modifies both "Aimed Shot" and "Rapid Fire". It is not a cooldown because "Multi-Shot" (the ability which actually applies the the buff) does not have a cooldown.
