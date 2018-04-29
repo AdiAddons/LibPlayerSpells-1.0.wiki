@@ -63,16 +63,16 @@ lib:__RegisterSpells("HUNTER", 80000, 1, {                                    --
 Editing the Spell Lists
 =======================
 
-Every class file calls `__RegisterSpells` which takes 7 arguments, 5 mandatory and 2 optional:
+Every class file calls `__RegisterSpells` which takes 7 arguments:
 * `lib` - the LibPlayerSpells object
-* `class` - the English class name (as the second return value of `UnitClass`)
-* `interface` - the interface version (as the fourth return value of `GetBuildInfo`)
-* `revision` - the revision number for the spell data
-* `spells` - the spell list
-* `providers` - the mappings between the spells and their providers
-* `modified` - the mappings between the spells and the modified spells
+* `class` - the English class name (as the second return value of `UnitClass`) (string)
+* `interface` - the interface version (as the fourth return value of `GetBuildInfo`) (number)
+* `revision` - the revision number for the spell data (number)
+* `spells` - the spell list (table)
+* `providers` - the mappings between the spells and their providers (table)
+* `modified` - the mappings between the spells and the modified spells (table)
 
-The `interface` argument should represent the game version for which the spell data was gathered.  
+The `interface` argument should represent the game version for which the spell data was collected.  
 The `revision` argument should be incremented every time you make your changes public.  
 The `spells` argument is a table containing the spells grouped into categories (see [Grouping Spells](#grouping-spells)).  
 The `providers` argument is a table which holds information about the provider spells (see [Providers](#providers)).  
@@ -80,7 +80,7 @@ The `modified` argument is a table which lists the modified spells (see [Modifie
 
 Grouping Spells
 ---------------
-A spell can belong to one or more of the following categories (in CAPS on the image): ![categories](https://cloud.githubusercontent.com/assets/363876/18459750/78c14648-796c-11e6-91b6-ae8f4dc2e9d7.png)
+A spell can belong to one or more of the following categories (in CAPS on the image): [[https://cloud.githubusercontent.com/assets/363876/18459750/78c14648-796c-11e6-91b6-ae8f4dc2e9d7.png|alt=categories]]
 
 The grouping can be done like
 ```lua
@@ -145,7 +145,7 @@ Sometimes certain abilities modify others. E.g. the "Posthaste" buff is applied 
 [118922] = 781, -- Posthaste (Marksmanship talent) -> Disengage
 ```
 
-The main focus of LibPlayerSpells is to provide information for display addons like AdiButtonAuras, so they know how to map certain auras to certain buttons on your action bars. In the case of "Posthaste" AdiButtonAuras will know to show the duration of the "Posthaste" buff on the action button for "Disengage". But let's consider the Marksmanship hunter passive ability "Trick Shots" (spell id 257621). Technically it modifies "Multi-Shot" - when "Trick Shots" is known, "Multi-Shot" applies the "Trick Shots" self buff (aura id 257622). However this buff is consumed by either "Aimed Shot" or "Rapid Fire", so it is more beneficial to display "Trick Shots" duration on its consumers instead of on the modified spell. For this reason the mapping in the `modified` table could be done this way:
+The main focus of LibPlayerSpells is to provide information for display addons like AdiButtonAuras, so they know how to map certain auras to certain buttons on your action bars. In the case of "Posthaste" AdiButtonAuras will know to show the duration of the "Posthaste" buff on the action button for "Disengage". But let's consider the Marksmanship hunter passive ability "Trick Shots" (spell id 257621). Technically it modifies "Multi-Shot" - when "Trick Shots" is known, "Multi-Shot" could apply the "Trick Shots" self buff (aura id 257622). However this buff is consumed by either "Aimed Shot" or "Rapid Fire", so it is more beneficial to display "Trick Shots" duration on its consumers instead of on the modified spell. For this reason the mapping in the `modified` table could be done this way:
 ```lua
 [257622] = { -- Trick Shots (Marksmanship)
 	 19434, -- Aimed Shot
@@ -156,10 +156,13 @@ The main focus of LibPlayerSpells is to provide information for display addons l
 A rule of thumb for this kind of scenario could be:
 * if the aura applied by the modified spell is consumed by other spells, list them as the modified spells
 * if the applied aura is not consumed, but rather modifies other spells for its entire duration, list the modified providing spell only
+* if uncertain, list both the consumers and the modified spell (display addons could provide end users with an option to toggle the aura information per button)
 
 A complete example
 ------------------
 ```lua
+local lib = LibStub('LibPlayerSpells-1.0')
+if not lib then return end
 lib:__RegisterSpells('HUNTER', 80000, 1 {
 	AURA = {
 		PERSONAL = {
@@ -177,4 +180,9 @@ lib:__RegisterSpells('HUNTER', 80000, 1 {
 	},
 })
 ```
-This tells that "Trick Shots" (257622) is a self-buff provided by 257621 (the "Trick Shots" passive ability) and it modifies both "Aimed Shot" and "Rapid Fire". It is not a cooldown because "Multi-Shot" (the ability which actually applies the the buff) does not have a cooldown.
+This tells that "Trick Shots" (257622) is a self-buff provided by 257621 (the "Trick Shots" passive ability) and it modifies both "Aimed Shot" and "Rapid Fire". It is not a cooldown because neither "Multi-Shot" (the ability which actually applies the buff) nor the passive "Trick Shots" have a cooldown.
+
+How to obtain spell data
+------------------------
+
+You can use the "Debugging Tooltip" option of AdiButtonAuras to display spell ids in tooltips in-game. Data is then gathered manually which can be time consuming depending on your knowledge of the class. Use AdiButtonAuras to verify it generates the rules correctly.
